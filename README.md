@@ -222,26 +222,13 @@ The implementation is best called a **Radon-residual heuristic with mask-based a
 
 The solver's defaults are `lambda_radon=0.10` and `iterations=6`. The Flask application supplies its own defaults (`0.12` and `6`) unless the request specifies values. `train.py` calls the solver without overrides, so that path uses `0.10`.
 
-## 8. Is the objective derived from the base paper?
-
-The source contains comments attributing data re-uploading/QIB ideas to one paper and projection consistency to another, but this repository does not include a bibliography, paper PDFs, equation numbers that can be checked against source publications, or a formal derivation. The claims in this section are therefore limited to what can be established from the implementation:
-
-| Project element | What the code implements | What can safely be said about paper alignment |
-| --- | --- | --- |
-| Single-qubit data re-uploading | Hadamard initialization; three `RZ-RY-RZ` blocks; input-dependent rotation angles; trainable offsets/scales; three Pauli expectations | Conceptually resembles data re-uploading and single-qubit feature extraction. Exact equivalence to a paper's circuit, patch layout, or equations has not been verified here. |
-| Variational latent loss | Diagonal Gaussian posterior and KL divergence to a standard normal prior | This is a standard VAE regularizer. The code does not calculate a quantum mutual-information QIB objective. |
-| Radon refinement | Repeated normalized projection residual, ramp-filtered backprojection, clipped update, tissue mask and bilateral filter | It is projection-consistency-inspired. It does not encode and solve a binary QUBO, nor implement the docstring's TV term. |
-| Composite reconstruction loss | Weighted MSE, L1, local SSIM, Sobel edge loss and KL | These are implemented project choices. The repo does not establish that this exact weighted sum or its coefficients are derived from a base paper. |
-
-To make a defensible claim that a particular loss or equation is derived from a base paper, compare the paper's actual equation and assumptions with the code, and cite the full paper details. Until then, describe these components as paper-inspired rather than paper-derived or paper-identical.
-
-## 9. Evaluation and application
+## 8. Evaluation and application
 
 `evaluate_pipeline.py` evaluates raw QCVAE output across the complete held-out test partition and applies Radon refinement only to a small set of one-per-patient visual examples. Inference uses the posterior mean for repeatable predictions. It writes per-slice and per-patient-mean PSNR/SSIM/MAE CSVs, a JSON summary, 300-dpi PNG/PDF patient-level metric distributions and reconstruction/error panels, plus a separate CSV for selected refined examples. Test performance is reported once after training; validation metrics, not test metrics, should guide epoch selection. Legacy checkpoints without matching patient-split metadata are explicitly marked exploratory and must not be presented as held-out results.
 
 `app.py` is a Flask application, not a Streamlit app. It provides benchmark sample selection, sinogram upload, CT-image simulation, reconstruction, plots/metrics when ground truth is available, and PNG/NumPy downloads. It prefers `qcvae_research_checkpoint.pth`; if that file is absent, it falls back to `qcvae_checkpoint.pth` and prints a warning that this legacy model has no patient-disjoint test provenance. Inference uses the posterior mean for repeatable output. `app_streamlit_backup.py` is a separate legacy/backup interface.
 
-## 10. Files and run order
+## 9. Files and run order
 
 | File | Responsibility |
 | --- | --- |
@@ -268,7 +255,7 @@ The application runs at `http://127.0.0.1:5000` by default. It can use another p
 
 Dependencies used by the project include PyTorch, PennyLane, NumPy, OpenCV, Matplotlib, SciPy, scikit-image, and Flask. Install a PyTorch build appropriate for the machine (CPU or the installed CUDA version), then install the remaining packages in the active Python environment. PennyLane's `default.qubit` is a software simulator; the quantum convolution currently moves patch data and circuit weights to CPU for circuit evaluation, so it may be a runtime bottleneck even when the classical model is on a GPU.
 
-## 11. Formula and variable glossary
+## 10. Formula and variable glossary
 
 | Symbol | Meaning |
 | --- | --- |
